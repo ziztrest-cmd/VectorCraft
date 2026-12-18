@@ -28,6 +28,14 @@ jobs:
           mv release/vectorcraft-web-0.26.0 site
           touch site/.nojekyll
           test -f site/index.html
+      - name: Add optional lighter VectorCraft 0.24.1 release
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://github.com/storytold/vectorcraft/releases/download/v0.24.1/vectorcraft-web-0.24.1.zip' -o lighter.zip
+          echo 'de31befd175476f252e3563b4b1fdc6c887d5842b33fb7d1f5fdf007dc7633aa  lighter.zip' | sha256sum --check
+          unzip -q lighter.zip -d release
+          mv release/vectorcraft-web-0.24.1 site/lite
+          test -f site/lite/index.html
       - name: Upload web application
         uses: actions/upload-pages-artifact@v4
         with:
