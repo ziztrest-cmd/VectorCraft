@@ -1,0 +1,37 @@
+name: Publish VectorCraft
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Download and verify official VectorCraft 0.26.0 web release
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 'https://github.com/storytold/vectorcraft/releases/download/v0.26.0/vectorcraft-web-0.26.0.zip' -o release.zip
+          echo 'e02b4f871be322cf8b634d0313b03250b70da66842007a679680e0968c0fbadd  release.zip' | sha256sum --check
+          unzip -q release.zip -d release
+          mv release/vectorcraft-web-0.26.0 site
+          touch site/.nojekyll
+          test -f site/index.html
+      - name: Upload web application
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
